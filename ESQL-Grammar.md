@@ -90,3 +90,62 @@ select
     | with                                  #WithSelection
     ;
 ```
+
+## Metadata
+Metadata in ESQL is a comma-separated list of attributes surrounded by curly
+parentheses ({}) with each attribute consisting of a name-expression pair.
+Metadata can beattached to a table and to its columns. For instance this is
+a `create table` statement which defines metadata attributes on both the
+table and its columns:
+
+     create table com.example.S(
+       {
+         # table metadata (applied to all queries on this table)
+         max_a: (max(a) from com.example.S),
+         a_gt_b: a > b
+       },
+       a int {
+         # column metadata attached to column a
+         m1: b > 5, m2: 10, m3: a != 0
+       },
+       b int { m1: b < 0 },
+
+       # derived columns (whose value are computed instead of stored) are
+       # also supported in ESQL and is defined with a `=` between the name
+       # of the column and the expression to compute its value. Metadata can
+       # also be attached to derived columns
+       ########
+       c=a + b { label: 'Sum of a and b', m1: a > 5, m2: a + b, m3: b > 5 },
+       d=b + c { m1: 10 },
+
+       e int { m1: c },
+
+       # ESQL also has a simplified select syntax for select expressions where
+       # the `select` keyword is dropped and only a single column is specified.
+       # Select expressions must be surrounded by parentheses.
+       ########
+       f=(max(a) from com.example.S) { m1: min(a) from com.example.S },
+       g=(distinct c from com.example.S where d>5) { m1: min(a) from T },
+
+       h int { m1: 5 }
+
+       # select expressions can be arbitrarily complex and refer to the columns
+       # in the current table as well as columns in other joined tables.
+       ########
+       i string {
+         label: lv.label from lv:LookupValue
+                         join  l:Lookup on lv.lookup_id=l._id
+                                       and  l.name='City'
+                        where lv.code=i
+       }
+     )
+
+When a table is queried, its metadata and those on its queried columns are
+also added to the query and can be overridden by attributes provided in the
+query.
+
+```antlr
+metadata
+    : '{' attributeList '}'
+    ;
+```
