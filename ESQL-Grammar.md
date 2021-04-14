@@ -339,7 +339,7 @@ expression which can be one of these:
 Cartesian products and joins can combine any table expression types (including 
 themselves) to form more complex table expressions through composition.
 
-```antlrv4
+```antlr
 tableExpr
     : (alias ':')? qualifiedName                                 #SingleTableExpr
     | alias ':' '(' select ')'                                   #SelectTableExpr
@@ -353,7 +353,7 @@ tableExpr
 A dynamic table expression is a set of column names with optional metadata
 attached to each column.
 
-```antlrv4
+```antlr
 dynamicColumns
     : '(' nameWithMetadata (',' nameWithMetadata)* ')'
     ;
@@ -363,7 +363,7 @@ dynamicColumns
 A column in the definition of the type of a dynamic table expression consists
 of an identifier and followed optionally by metadata for the column.
 
-```antlrv4
+```antlr
 nameWithMetadata
     : Identifier metadata?
     ;
@@ -374,7 +374,7 @@ nameWithMetadata
 built with these respective keywords before the `join` keyword in a table
 expression; when none of those are provided, an inner join is assumed.
 
-```antlrv4
+```antlr
 JoinType
     : 'left'
     | 'right'
@@ -388,7 +388,7 @@ in the columns of select. 3 types of groupings are supported: `simple`, `rollup`
 and `cube`. The latter two are indicated by surrounding the group list with the
 keyword `rollup` and `cube` respectively.
 
-```antlrv4
+```antlr
 groupByList
     : expressionList                        #SimpleGroup
     | 'rollup' '(' expressionList ')'       #RollupGroup
@@ -400,7 +400,7 @@ groupByList
 The `order by` clause of a `select` statement is a comma-separated list or
 expression by which the select must order its result.
 
-```antlrv4
+```antlr
 orderByList
     : orderBy (',' orderBy)*
     ;
@@ -411,7 +411,7 @@ An order expression in the `order by` list of a `select` is an expression
 which can be followed optionally by a direction: `asc` (default) for
 ascending or `desc` for descending.
 
-```antlrv4
+```antlr
 orderBy
     : expr direction?
     ;
@@ -421,7 +421,7 @@ orderBy
 Directions of order by expressions: `asc` (default) for ascending or `desc`
 for descending.
 
-```antlrv4
+```antlr
 direction
     : 'asc'
     | 'desc'
@@ -435,7 +435,7 @@ direction
 3. `intersect`: returns the intersection of two selects;
 4. `except`:    returns the set difference between two selects
                 (i.e. `A except B` returns all rows in A which are not also in B).
-```antlrv4
+```antlr
 setop
     : 'union'
     | 'union' 'all'
@@ -471,7 +471,7 @@ Example with query (an example upsert query):
          from X left join modify on X.id=modify.id
         where modify.id is null
 
-```antlrv4
+```antlr
 with
     : 'with' recursive='recursive'? cteList queryUpdate
     ;
@@ -481,7 +481,7 @@ with
 A `with` query contains comma-separated list of common-table-expression (CTE)
 followed by select/modify query.
 
-```antlrv4
+```antlr
 cteList
     : cte (',' cte)*
     ;
@@ -493,7 +493,7 @@ followed by an optional list of column names that will be returned by the CTE
 and the select/modify query that will be executed to produce the result of
 the CTE.
 
-```antlrv4
+```antlr
 cte
     : Identifier names? '(' queryUpdate ')'
     ;
@@ -503,7 +503,7 @@ cte
 The column names in a CTE is a comma-separated list of identifiers between
 parentheses.
 
-```antlrv4
+```antlr
 names
     : '(' Identifier (',' Identifier)* ')'
     ;
@@ -523,7 +523,7 @@ Rows to insert are provided as one of:
    row is valid; or
 3. a `select` query returning a list of conformant rows to insert.
 
-```antlrv4
+```antlr
 insert
     : 'insert' 'into' (alias ':')? qualifiedName names?
       (('values' rows) | defaultValues | select)
@@ -534,7 +534,7 @@ insert
 ## List of rows to insert
 Rows to insert are a comma-separated list of row definitions.
 
-```antlrv4
+```antlr
 rows
     : row (',' row)*
     ;
@@ -544,7 +544,7 @@ rows
 A row to insert is defined as a comma-separated list of expressions, surrounded
 by parentheses.
 
-```antlrv4
+```antlr
 row
     : '(' expressionList ')'
     ;
@@ -555,7 +555,7 @@ The keywords `default` `values` can be provided in an `insert` statement
 to insert a row in the table with all columns set to their default values
 or null if they do not have any default.
 
-```antlrv4
+```antlr
 defaultValues
     : 'default' 'values'
     ;
@@ -577,7 +577,7 @@ For example:
 will only update rows in table Y that would be returned by an equivalent
 `select` query.
 
-```antlrv4
+```antlr
 update
     :  'update' alias
          'from' tableExpr
@@ -592,7 +592,7 @@ The set list of an `update` consists of comma-separated list of set instructions
 each of which consists of the column to update followed by '=' and the value
 to update the column to.
 
-```antlrv4
+```antlr
 setList
     : set (',' set)*
     ;
@@ -606,7 +606,7 @@ are being updated in a single update. In databases where the column name must
 be a single identifier, the translator will automatically drop the qualifiers,
 if provided.
 
-```antlrv4
+```antlr
 set
     : qualifiedName '=' expr
     ;
@@ -629,7 +629,7 @@ For example:
 will only delete rows in table Y that would be returned by an equivalent
 `select` query.
 
-```antlrv4
+```antlr
 delete
     :  'delete' alias
          'from' tableExpr
@@ -642,7 +642,7 @@ delete
 An expression in ESQL is a sequence of valid ESQL keywords, symbols and other
 tokens which can be computed to return a single-value.
 
-```antlrv4
+```antlr
 expr
       /*
        * Parentheses controls the order in which expressions are computed when
@@ -849,7 +849,7 @@ expr
 A simple expression is a restricted expression which excludes certain combinations 
 of expression and can be used as the middle expression of a range (e.g `a > simpleExpr > b`)
 
-```antlrv4
+```antlr
 simpleExpr
     : '(' simpleExpr ')'                                                              #SimpleGroupingExpr
     | type '<' simpleExpr '>'                                                         #SimpleCastExpr
@@ -878,7 +878,7 @@ For example:
     age_max: (select max(age) from People)
     age_min: (min(age) from People)
 
-```antlrv4
+```antlr
 selectExpression
     : '(' 'select'?
           distinct?
