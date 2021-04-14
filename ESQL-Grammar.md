@@ -41,3 +41,29 @@ statement
     | noop
     ;
 ```
+
+## Select
+A `select` statement extracts rows with a set columns (and metadata) from a
+one or more joined tables and optionally subject to filters, groupings,
+limits and orderings.
+
+Selects can also be combined with set operators (union, intersection, etc.)
+or through `with` statements which creates temporary selects that can be used
+to compose more complex `selects` in the same statement.
+
+```antlr
+select
+    :  'select' (metadata ','?)? distinct? explicit? columns
+      (  'from' tableExpr)?
+      ( 'where' where=expr)?
+      ( 'group' 'by' groupByList)?
+      ('having' having=expr)?
+      ( 'order' 'by' orderByList)?
+      ('offset' offset=expr)?
+      ( 'limit' limit=expr)?                #BaseSelection
+
+    | select setop select                   #CompositeSelection
+
+    | with                                  #WithSelection
+    ;
+```
