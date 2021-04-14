@@ -226,6 +226,18 @@ column
     ;
 ```
 
+## Qualifiers
+In queries where there are multiple tables, the table alias can be used to
+qualify columns, when columns with the same name exists in more than one of
+the queries tables. A qualifier consists of an identifier followed by '.'.
+For example, `a.b` is the column `b` qualified with the table alias `a`.
+
+```antlr
+qualifier
+  : Identifier '.'
+  ;
+```
+
 ## Alias
 An alias consists of one or more alias parts separated by the front slash
 ('/'), and, optionally, starting with a front slash. An alias part can be a
@@ -867,6 +879,16 @@ simpleExpr
     ;
 ```
 
+## Column reference
+A column can be referred to by its name in a table or its alias if the
+column has been renamed in the query, optionally qualified.
+
+```antlr
+columnReference
+  : qualifier? alias
+  ;
+```
+
 ## Select as an expression
 A select returning zero or one row with a single column and can thus be used
 where an expression needs to return a single value such as in metadata
@@ -890,3 +912,123 @@ selectExpression
       ')'
     ;
 ```
+
+## Window definition
+Certain functions can be followed by a window definition that defines a
+window of rows around the current row that the function will operate upon.
+A window definition consist of an optional partition definition and an
+optional order list.
+
+```antlr
+window
+  : 'over' '(' partition? ('order' 'by' orderByList)? ')'
+  ;
+```
+
+## Window partition
+A partition is a list of expression by which the result will be sliced and
+the window function executed on each slice iteratively.
+
+```antlr
+partition
+  : 'partition' 'by' expressionList
+  ;
+```
+
+## Comparison operators
+Comparison operators in ESQL include equality (`=`), inequality (`!=`),
+and ordering comparisons (`<`, `<=`, `>`, `>=`).
+
+```antlr
+compare
+  : '='
+  | '!='
+  | '<'
+  | '>'
+  | '<='
+  | '>='
+  ;
+```
+
+## Ordering comparisons
+Ordering comparisons (`<`, `<=`, `>`, `>=`) are assigned to their own
+production rule as they are used exclusively in range comparisons.
+
+```antlr
+ordering
+  : '<'
+  | '>'
+  | '<='
+  | '>='
+  ;
+```
+
+## Expression lists
+Expression lists, which are comma-separated lists of expressions, are used in
+various parts of ESQL statements, such as in ordering list, group by list
+and window partition list.
+
+```antlr
+expressionList
+  : expr (',' expr)*
+  ;
+```
+
+## Literals
+Literals are values of the different types supported by ESQL, and can be
+divided into base literals (numbers, strings, booleans, etc.), the special
+null literal ('null'), arrays, JSON arrays and JSON objects.
+
+ESQL array literals are defined by their element type (int, string, etc.)
+followed by their elements surrounded by square brackets. E.g.:
+
+     int[1, 4, 10, 3]
+     string['a', 'b', 'c']
+
+```antlr
+literal
+   : baseLiteral                           #BasicLiterals
+   | NullLiteral                           #Null
+   | Identifier '[' baseLiteralList? ']'   #BaseArrayLiteral
+   | '[' literalList? ']'                  #JsonArrayLiteral       // valid only in metadata expression
+   | '{' attributeList? '}'                #JsonObjectLiteral      // valid only in metadata expression
+   ;
+```
+
+## Base literals
+Base literals include integers, floating point numbers, booleans, single-line
+and multi-line strings, UUIDs, dates and times, and intervals.
+
+```antlr
+baseLiteral
+    : IntegerLiteral            #Integer
+    | FloatingPointLiteral      #FloatingPoint
+    | BooleanLiteral            #Boolean
+    | MultiLineStringLiteral    #MultiLineString
+    | StringLiteral             #String
+    | UuidLiteral               #Uuid
+    | DateLiteral               #Date
+    | IntervalLiteral           #Interval
+    ;
+```
+
+## Literal list
+A comma-separated list of literals is used to define the elements of a JSON
+array literal.
+
+```antlr
+literalList
+  : literal (',' literal)*
+  ;
+```
+
+## Base literal list
+A comma-separated list of base literals is used to define the elements of an
+ESQL array literal.
+
+```antlr
+baseLiteralList
+  : baseLiteral (',' baseLiteral)*
+  ;
+```
+
