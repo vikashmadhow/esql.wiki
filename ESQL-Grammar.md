@@ -169,3 +169,59 @@ attribute
     : Identifier ':' expr
     ;
 ```
+
+## Distinct selects
+The optional distinct clause in `select` can be `all` which is the default
+where all matching records are returned or `distinct` which means that only
+unique records are returned with duplicates eliminated. `distinct` can
+optionally be followed by an expression list which is used to identify
+duplicates.
+
+```antlr
+distinct
+    : 'all'
+    | 'distinct' ('on' '(' expressionList ')')?
+    ;
+```
+
+## Explicit
+The optional `explicit` keyword, when specified, disable the automatic
+addition and expansion of metadata in a query and returns a resultset
+consisting only of the explicitly specified columns.
+
+```antlr
+explicit
+    : 'explicit'
+    ;
+```
+
+## Column list in selects
+The `select` keyword is followed by the `columns` clause which is a
+comma-separated sequence of columns to select into the result, with each
+column being an expression which can refer to columns in the tables specified
+in the `from` clause of the select query.
+
+```antlr
+columns
+    : column (',' column)*
+    ;
+```
+
+## Columns
+A column in a select statement consists of a expression which will be
+executed in the context of the tables in the `from` clause of the select. The
+column can be given an alias which will be the name of that column in the
+result of the query. Metadata can also be associated to the column and will
+override any metadata defined for that column in the table (this only applies
+when the columns refers exactly to a column in a table).
+
+A column can also be the asterisk (*) character, optionally qualified, and is
+expanded to all the columns in the tables joined for the query, or, if
+qualified, all the columns in table referred to by the qualifier.
+
+```antlr
+column
+    : (alias ':')? expr metadata?       #SingleColumn
+    | qualifier? '*'                    #StarColumn
+    ;
+```
