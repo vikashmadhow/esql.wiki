@@ -149,3 +149,23 @@ metadata
     : '{' attributeList '}'
     ;
 ```
+
+## Attribute list in metadata
+Metadata consists of a comma-separated list of attributes.
+
+```antlr
+attributeList
+    : attribute (',' attribute)*
+    ;
+```
+
+## Attributes
+Each attribute consists of a simple name and an expression which must be
+valid in the query that will be executed over the table where the metadata
+attribute is specified.
+
+```antlr
+attribute
+    : Identifier ':' expr
+    ;
+```
