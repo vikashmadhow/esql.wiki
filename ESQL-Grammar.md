@@ -1,4 +1,4 @@
-# ESQL grammar
+# ESQL Grammar
 
 This page describes the grammar of ESQL top-down (starting with the largest 
 unit, i.e. a program, down to each individual tokens) with each construct shown 
