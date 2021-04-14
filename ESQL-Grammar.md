@@ -42,6 +42,29 @@ statement
     ;
 ```
 
+## Data modifying statements
+
+The 3 data modifying statements are update, insert and delete.
+
+```antlr
+modify
+    : update
+    | insert
+    | delete
+    ;
+```
+
+## Query and modifying statements 
+Select and modify statements can be considered together in some statements (such as `with`)
+where are both allowed as part of those statements (such as common table expressions in `with`).
+
+```antlr
+queryUpdate
+    : select
+    | modify
+    ;
+```
+
 ## Select
 A `select` statement extracts rows with a set columns (and metadata) from a
 one or more joined tables and optionally subject to filters, groupings,
