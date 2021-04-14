@@ -1,10 +1,7 @@
-# ESQL Grammar
-
-This page describes the grammar of ESQL top-down (starting with the largest 
-unit, i.e. a program, down to each individual tokens) with each construct shown 
-as an ANTLR production rule. A production rule shows how each element can be 
-constructed from other elements of the grammar, including itself (i.e., recursion 
-is allowed).
+The grammar of ESQL is described top-down (starting with the largest unit, i.e. a 
+program, down to each individual tokens) with each construct shown as an ANTLR 
+production rule. A production rule shows how each element can be constructed from 
+other elements of the grammar, including itself (i.e., recursion is allowed).
 
 ## Program
 The largest unit in ESQL is a **program**. An ESQL program is a semi-colon 
