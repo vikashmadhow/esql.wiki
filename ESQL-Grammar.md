@@ -5,7 +5,7 @@ other elements of the grammar, including itself (i.e., recursion is allowed).
 
 ## Program
 The largest unit in ESQL is a **program**. An ESQL program is a semi-colon
-separated sequence of ESQL statements.
+separated sequence of ESQL [statements](#statement).
 
 ```antlr
 program
@@ -28,10 +28,10 @@ noop
 ## Statement
 ESQL statements can be divided into two groups: statements for defining and
 altering database structures (such as tables and columns) and those for
-querying and manipulating the data in those structures (select, insert, etc.).
-`select` is the only statement for querying data while there are 3 different
+querying and manipulating the data in those structures (select, insert, update, delete).
+[select](#select) is the only statement for querying data while there are 3 different
 statements for modifying data (insert, update and delete) which are grouped
-into modify statements.
+into [modify](#data-modifying-statements) statements.
 
 ```antlr
 statement
