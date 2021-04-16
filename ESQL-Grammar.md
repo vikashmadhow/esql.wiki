@@ -28,8 +28,9 @@ noop
 ## Statement
 ESQL statements can be divided into two groups: statements for defining and
 altering database structures (such as tables and columns) and those for
-querying and manipulating the data in those structures (select, insert, update, delete).
-[select](#select) is the only statement for querying data while there are 3 different
+querying and manipulating the data in those structures ([select](#select),
+[insert](#insert), [update](#update) and [delete](#delete)).
+`select` is the only statement for querying data while there are 3 different
 statements for modifying data (insert, update and delete) which are grouped
 into [modify](#data-modifying-statements) statements.
 
@@ -44,7 +45,7 @@ statement
 
 ## Data modifying statements
 
-The 3 data modifying statements are update, insert and delete.
+The 3 data modifying statements are [insert](#insert), [update](#update) and [delete](#delete).
 
 ```antlr
 modify
@@ -55,8 +56,10 @@ modify
 ```
 
 ## Query and modifying statements
-Select and modify statements can be considered together in some statements (such as `with`)
-where are both allowed as part of those statements (such as common table expressions in `with`).
+[Select](#select) and [modify](#data-modifying-statements) statements can be 
+considered together in some statements (such as [with](#with-queries) statements)
+where are both allowed as part of those statements (as 
+[common table expressions](#common-table-expressions-cte) in `with`).
 
 ```antlr
 queryUpdate
@@ -70,8 +73,8 @@ A `select` statement extracts rows with a set columns (and metadata) from a
 one or more joined tables and optionally subject to filters, groupings,
 limits and orderings.
 
-Selects can also be combined with set operators (union, intersection, etc.)
-or through `with` statements which creates temporary selects that can be used
+Selects can also be combined with [set operators](#set-operations-on-selects) (union, intersection, etc.)
+or through [with](#with-queries) statements which creates temporary selects that can be used
 to compose more complex `selects` in the same statement.
 
 ```antlr
@@ -92,9 +95,9 @@ select
 ```
 
 ## Metadata
-Metadata in ESQL is a comma-separated list of attributes surrounded by curly
-parentheses ({}) with each attribute consisting of a name-expression pair.
-Metadata can beattached to a table and to its columns. For instance this is
+Metadata in ESQL is a comma-separated list of [attributes](#attribute-list-in-metadata) surrounded by curly
+braces ({}) with each [attribute](#attributes) consisting of a name-expression pair.
+Metadata can be attached to a table and to its columns. For instance this is
 a `create table` statement which defines metadata attributes on both the
 table and its columns:
 
@@ -151,7 +154,7 @@ metadata
 ```
 
 ## Attribute list in metadata
-Metadata consists of a comma-separated list of attributes.
+[Metadata](#metadata) consists of a comma-separated list of attributes.
 
 ```antlr
 attributeList
@@ -160,8 +163,8 @@ attributeList
 ```
 
 ## Attributes
-Each attribute consists of a simple name and an expression which must be
-valid in the query that will be executed over the table where the metadata
+Each attribute consists of a simple name mapped to an [expression](#expressions) which must be
+valid in the query that will be executed over the table where the [metadata](#metadata)
 attribute is specified.
 
 ```antlr
@@ -171,10 +174,10 @@ attribute
 ```
 
 ## Distinct selects
-The optional distinct clause in `select` can be `all` which is the default
+The optional distinct clause in [select](#select) can be `all` which is the default
 where all matching records are returned or `distinct` which means that only
 unique records are returned with duplicates eliminated. `distinct` can
-optionally be followed by an expression list which is used to identify
+optionally be followed by an [expression list](#expression-lists) which is used to identify
 duplicates.
 
 ```antlr
@@ -186,7 +189,7 @@ distinct
 
 ## Explicit
 The optional `explicit` keyword, when specified, disable the automatic
-addition and expansion of metadata in a query and returns a resultset
+addition and expansion of [metadata](#metadata) in a query and returns a resultset
 consisting only of the explicitly specified columns.
 
 ```antlr
@@ -198,7 +201,7 @@ explicit
 ## Column list in selects
 The `select` keyword is followed by the `columns` clause which is a
 comma-separated sequence of columns to select into the result, with each
-column being an expression which can refer to columns in the tables specified
+column being an [expression](#expressions) which can refer to columns in the tables specified
 in the `from` clause of the select query.
 
 ```antlr
@@ -208,14 +211,14 @@ columns
 ```
 
 ## Columns
-A column in a select statement consists of a expression which will be
+A column in a [select](#select) statement consists of an [expression](#expressions) which will be
 executed in the context of the tables in the `from` clause of the select. The
-column can be given an alias which will be the name of that column in the
-result of the query. Metadata can also be associated to the column and will
+column can be given an [alias](#alias) which will be the name of that column in the
+result of the query. [Metadata](#metadata) can also be associated to the column and will
 override any metadata defined for that column in the table (this only applies
-when the columns refers exactly to a column in a table).
+when the columns refer exactly to a column in a table).
 
-A column can also be the asterisk (*) character, optionally qualified, and is
+A column can also be the asterisk (*) character, optionally [qualified](#qualifiers), and is
 expanded to all the columns in the tables joined for the query, or, if
 qualified, all the columns in table referred to by the qualifier.
 
@@ -1032,3 +1035,552 @@ baseLiteralList
   ;
 ```
 
+## Integer literals
+Integer literals in ESQL consist of a sequence of digits preceded optionally
+by a minus sign (-) for negative values.
+
+```antlr
+IntegerLiteral
+  : '-'? Digits
+  ;
+```
+
+## Floating-point literals
+Floating-Point literals in ESQL consist of a mantissa and an exponent part.
+
+```antlr
+FloatingPointLiteral
+  : '-'? Digits '.' Digits? ExponentPart?
+  | '-'? '.' Digits ExponentPart?
+  | '-'? Digits ExponentPart
+  ;
+```
+
+## Underscore in digits
+Underscore ('_') can be used to separate digits in large numbers for readability.
+E.g. 1_000_000_000
+
+```antlr
+  fragment Digits
+  : Digit
+  | Digit ('_' | Digit)* Digit
+  ;
+```
+
+## Boolean literals
+The boolean literals are `true` and `false`.
+```antlr
+BooleanLiteral
+  : 'true'
+  | 'false'
+  ;
+```
+
+## Null literal
+`null` is the null literal in ESQL.
+```antlr
+NullLiteral
+  : 'null'
+  ;
+```
+
+## String literal
+A string literal is a sequence of characters surrounded by single-quotes (').
+To add a single-quote character in the string, the single-quote must be
+repeated ('').
+
+```antlr
+StringLiteral
+  : '\'' (StringCharacter | DoubleSingleQuote)* '\''
+  ;
+```
+
+## Multiline string literals
+Multi-line strings in ESQL are surrounded by back-ticks (`) and can span
+more than one lines. These strings have special support for stripping the left
+margin of spaces.
+
+```
+For example the following text:
+        `func x(a,b) {
+           a = a^b
+           return a%b
+         }`
+
+will be interpreted as the following, after stripping (all leading spaces removed
+from each line but preserving identation):
+func x(a,b) {
+  a = a^b
+  return a%b
+}
+```
+```antlr
+MultiLineStringLiteral
+  : '`' .*? '`'
+  ;
+```
+
+## UUID literals
+UUIDs are strings of 32 hexadecimal digits surrounded by single-quotes and
+preceded with a 'u' character. For instance,
+
+    u'a124bf41-bfeb-aae4-ffee-039fbcde00ee'
+
+```antlr
+UuidLiteral
+   : 'u\'' HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit
+   '-' HexDigit HexDigit HexDigit HexDigit
+   '-' HexDigit HexDigit HexDigit HexDigit
+   '-' HexDigit HexDigit HexDigit HexDigit
+   '-' HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit HexDigit '\''
+   ;
+```
+
+## Date and time literals
+Dates and times literals are surrounded by single-quotes and preceded with the
+letter `d`. For example, `d'2021-04-12'`, `d'11:25'` and `d'2021-03-19 11:23:54'`
+
+```antlr
+DateLiteral
+  : 'd\'' Date '\''
+  | 'd\'' Time '\''
+  | 'd\'' Date ' ' Time '\''
+  ;
+```
+
+## Date part in date literals
+The date part of a date literal consists of a 2-digits or 4-digits year
+followed by a single or double digits month and single or double digits day,
+each separated by a `-`. E.g., 2002-04-1, 1955-12-01, 99-01-01
+
+```antlr
+fragment Date
+  : Digit? Digit? Digit Digit '-' [01]? Digit '-' [0123]? Digit
+  ;
+```
+
+## Time part in date literals
+The time part of a date literal consists of a one or two-digit hour
+followed by a single or double digits minute and, optionally, a single or
+double digits second and finally a one, two or three digits millisecond.
+The hour, minute and second must be separated by a `:`, while the millisecond,
+if present, must be separated from the second with a `.`.
+E.g., `10:45`, `10:43:12`, `15:3:5.34`
+
+```antlr
+fragment Time
+  : Digit? Digit ':' [012345]? Digit (':' [012345]? Digit ('.' Digit Digit? Digit?)?)?
+  ;
+```
+
+## Interval literals
+An interval literal represents a duration and consists of one or more interval
+parts surround by single-quotes and preceded with the letter `i`. Each interval
+part consist of an integer followed by a suffix representing a specific duration.
+For example: `i'3mon 2w 1d 1m'` represents a duration of 3 months 2 weeks 1 day
+and 1 minute.
+
+```antlr
+IntervalLiteral
+  : 'i\'' IntervalPart (',' IntervalPart)* '\''
+  ;
+```
+
+## Interval part
+An interval part consists of positive or negative integer followed by a suffix
+denoting the type of duration that the interval part represents.
+
+```antlr
+fragment IntervalPart
+  : '-'? Digits IntervalSuffix
+  ;
+```
+
+## Interval part suffix
+The interval part suffixes are:
+* 'd' for days
+* 'w' for weeks
+* 'mon' for months
+* 'y' for year
+* 'h' for hours
+* 'm' for minutes
+* 's' for seconds
+* 'ms' for milliseconds
+
+```antlr
+fragment IntervalSuffix
+  : 'd'        // days
+  | 'w'        // weeks
+  | 'mon'      // months
+  | 'y'        // years
+  | 'h'        // hours
+  | 'm'        // minutes
+  | 's'        // seconds
+  | 'ms'       // milliseconds
+  ;
+```
+
+## Data definition
+ESQL support several data definition command to create database objects.
+Currently, tables can be created, altered and dropped.
+```antlr
+define
+  : createTable
+  | alterTable
+  | dropTable
+  ;
+```
+
+
+## Create table
+`create table` is used to create a table or modify an existing table.
+In ESQL, `create table` does not fail if the table already exists; instead
+the existing table is altered to match the table definition in the `create table`
+statement. New columns are added, types are changed , and so on. However some
+of these changes might fail if the underlying database cannot safely make
+them. For instance, changing the type of a column from string to int will
+fail.
+As a precaution, columns and constraints are not dropped automatically if
+they are not present in the new definition, unless the `drop undefined`
+keywords are specified in the command.
+
+```antlr
+createTable
+  : 'create' 'table' qualifiedName dropUndefined? '(' tableDefinitions ')'
+  ;
+```
+
+## Drop undefined table definitions
+If present in a `create table` statement, removes any excess definitions
+(columns, constraints, etc.) when automatically updating the table.
+
+```antlr
+dropUndefined
+  : 'drop' 'undefined'
+  ;
+```
+
+## List of table definitions
+A `create table` statement consists of a comma-separated list of table
+definitions, including the definition of columns, derived columns, constraints
+and metadata.
+
+```antlr
+tableDefinitions
+  : tableDefinition (',' tableDefinition)+
+  ;
+```
+
+
+## Table definition
+A table definition in a `create table` statement can be one of these:
+definition of a column, a derived column, a constraint or metadata.
+
+```antlr
+tableDefinition
+  : columnDefinition
+  | derivedColumnDefinition
+  | constraintDefinition
+  | metadata
+  ;
+```
+
+## Column definition
+A column definition consists of its name as an identifier, its type and, optionally,
+if nulls are prohibited (`not null`), a default value and metadata.
+
+```antlr
+columnDefinition
+  : Identifier type (Not NullLiteral)? ('default' expr)? metadata?
+  ;
+```
+
+## Definition of a derive column
+A table column whose value is derived from an expression. Any expression
+which can be part of the column list of a select statement can be used to
+compute the value of a derived column.
+
+```antlr
+derivedColumnDefinition
+  : Identifier '=' expr metadata?
+  ;
+```
+
+## Constraints definition
+Four types of constraints can be specified when creating a table:
+1. `unique` constraints over a set of columns whereupon the combined value
+   over these columns is not duplicated over the table.
+2. `primary key` constraints is similar to unique constraints with the
+   additional requirement that none of the columns can be null.
+3. `check` constraints apply a conditional expression on one or more columns
+   in the table, with rows allowed only when the conditional expression is true.
+4. `foreign key` constraints limits the values that can be inserted in one or
+   more columns of the table to values in corresponding columns in another table.
+
+With foreign keys, a database can be considered as a directed graph where the
+tables are the vertices and a foreign key between two tables represents an
+edge from the corresponding tables in the graph.
+
+This interpretation of a database can be used to find a path between two
+tables which can be used for various purposes; currently this is used to
+restrict one table based on a criteria on another linked table for
+access control and row-level security. A foreign key can be followed from the
+table where the foreign key is defined to the table being referred (the forward
+path) or in the reverse direction (the reverse path).
+
+To allow for the search of lowest-cost path between tables, cost values
+can be associated foreign keys in ESQL using the `cost` keyword in the foreign
+key definition, followed by cost of traversing the link in the forward
+direction (forward cost) and, optionally, by the cost of traversing the link
+in the reverse direction (reverse cost). If only the forward path cost is
+specified, twice its value is assigned to the reverse path cost; this is so
+as to prefer, by default, forward paths over reverse ones, when searching for
+paths between tables.
+
+A negative cost prevents the respective path (forward or reverse) to be
+followed effectively removing that link from any path that a search
+algorithm will return.
+
+A zero or positive value is the cost for following the link and a uniform
+cost search (such as Djikstra shortest path algorithm) can be used to find
+shortest path by cost between tables.
+
+A forward cost of 1 and a reverse cost of 2 is assumed when not specified,
+making forward paths preferable to reverse ones, as the default behaviour.
+
+```antlr
+constraintDefinition
+  : constraintName? 'unique' names                    #UniqueConstraint
+  | constraintName? 'primary' 'key' names             #PrimaryKeyConstraint
+  | constraintName? 'check' '(' expr ')'              #CheckConstraint
+  | constraintName? 'foreign' 'key'
+  from=names 'references' qualifiedName to=names
+
+  ('cost' '(' forwardcost=IntegerLiteral (',' reversecost=IntegerLiteral)? ')')?
+
+  /*
+  * The constraint can have an 'on update' action, an 'on delete' action,
+  * neither or both. To implement this, we have to specify the clause
+  * twice to ensure that it caters for all 4 cases. This will erroneously
+  * allow for a delete or update rule to be specified twice, which is
+  * then caught in the Analyser.
+  */
+  (onUpdate | onDelete)?
+  (onUpdate | onDelete)?                            #ForeignKeyConstraint
+  ;
+```
+
+## Naming constraints
+Constraints have an optional name (which must be an identifier); when provided
+this must be preceded with the `constraint` keyword. When not provided, a
+constraint is named automatically based on its source and target tables and
+columns.
+
+```antlr
+constraintName
+  : 'constraint' Identifier
+  ;
+```
+
+## On update foreign key action
+Foreign keys can have on `on update` action which defines what is to happen
+to source columns of the foreign key when the target columns are updated.
+The actions can be `restrict` which prevents the update to take place with
+an error, `cascade` which propagates the update to the source columns,
+`set null` whereupon the source columns are set to null and `set default`
+where the source columns are set to their default value.
+
+```antlr
+onUpdate
+  : 'on' 'update' foreignKeyAction
+  ;
+```
+
+## On delete foreign key action
+Foreign keys can have on `on delete` action which defines what is to happen
+to source columns of the foreign key when the target row is deleted.
+The actions can be `restrict` which prevents the delete to take place with
+an error, `cascade` which deletes the rows containing the source columns
+referring to the deleted rows in the target table, `set null` whereupon the
+source columns are set to null and `set default` where the source columns are
+set to their default value.
+
+```antlr
+onDelete
+  : 'on' 'delete' foreignKeyAction
+  ;
+```
+
+
+## Foreign key actions (on delete and on update)
+Foreign keys actions for `on delete` and `on update` clause of foreign keys.
+
+```antlr
+foreignKeyAction
+  : 'restrict'
+  | 'cascade'
+  | 'set' 'null'
+  | 'set' 'default'
+  ;
+```
+
+## Alter table
+`alter table` is used to apply one or more alterations to an existing table.
+Alterations include adding columns, changing column names, types, null status
+default value or metadata, or dropping columns, adding or dropping constraints
+and adding or dropping metadata.
+
+```antlr
+alterTable
+  : 'alter' 'table' qualifiedName alterations
+  ;
+```
+
+## List of alterations
+A list of comma-separated alterations can be specified in an `alter table`
+statement.
+```antlr
+alterations
+  : alteration (',' alteration )*
+  ;
+```
+
+## Table alterations
+Table alterations include adding columns, changing column names, changing
+column types, changing null status, changing default value or metadata,
+dropping columns, adding or dropping constraints and adding or dropping
+metadata.
+
+```antlr
+alteration
+  : 'rename' 'to' Identifier                                  #RenameTable
+
+  | 'add' tableDefinition                                     #AddTableDefinition
+
+  | 'alter' 'column' Identifier alterColumnDefinition         #AlterColumn
+
+  | 'drop' 'column' Identifier                                #DropColumn
+  | 'drop' 'constraint' Identifier                            #DropConstraint
+  | 'drop' 'metadata'                                         #DropTableMetadata
+  ;
+```
+
+## Alter column
+The `alter column` clause in `alter table` is used to change column names,
+type, null status, default value and metadata.
+
+```antlr
+alterColumnDefinition
+  : Identifier?           // new column name
+    type?                 // new column type
+    alterNull?            // null state
+    alterDefault?         // column default
+    metadata?             // column metadata
+  ;
+```
+
+## Alter null status of a column
+The null status in the `alter column` clause of an `alter table` can be
+specified as either `not null` or `null`.
+
+```antlr
+alterNull
+  : 'not' 'null'
+  | 'null'
+  ;
+```
+
+## Alter default value of a column
+The default value in the `alter column` clause of an `alter table` can be
+specified as the keyword `default` followed by an expression for the default
+value or the keyword `no default` to signify that the previous default value
+for the column is to be dropped.
+
+```antlr
+alterDefault
+  : 'default' expr
+  | 'no' 'default'
+  ;
+```
+
+## Drop table
+A table can be dropped using the `drop table` statement.
+
+```antlr
+dropTable
+  : 'drop' 'table' qualifiedName
+  ;
+```
+
+## Data types
+ESQL support base types and arrays, where array types are formed from a type
+followed by an optional integer size in square brackets.
+This table shows the current types that ESQL supports and which types they
+are mapped to in PostgreSql and SQL Server:
+
+   | ESQL TYPE  | POSTGRESQL TYPE    | SQL SERVER TYPE  |
+   |------------|--------------------|------------------|
+   | byte       | tinyint            | tinyint          |
+   | short      | smallint           | smallint         |
+   | int        | integer            | int              |
+   | long       | bigint             | bigint           |
+   | float      | real               | real             |
+   | double     | double precision   | float            |
+   | money      | money              | money            |
+   | bool       | boolean            | bit              |
+   | char       | char(1)            | char(1)          |
+   | string     | text               | varchar(8000)    |
+   | text       | text               | varchar(max)     |
+   | bytes      | bytea              | varbinary(max)   |
+   | date       | date               | date             |
+   | time       | time               | time             |
+   | datetime   | timestamp          | datetime2        |
+   | interval   | interval           | varchar(200)     |
+   | uuid       | uuid               | uniqueidentifier |
+   | json       | jsonb              | varchar(max)     |
+
+An array type can be formed from any type, including arrays themselves to
+create multi-dimensional arrays. E.g. `int[5]`, `string[10][10]`.
+
+```antlr
+type
+  : Identifier                       #Base       // A base type is simply an identifier
+  | type '[' IntegerLiteral? ']'     #Array      // Array of arrays are supported by multiple by following with
+                                                 // a type with any number of '['']'
+  ;
+```
+
+## Identifier
+An identifier can start with a letter, an underscore or the dollar sign,
+followed by zero or more letters, numbers, underscores and dollar signs. The
+dollar sign is reserved for internal use (although ESQL does not enforce this.
+
+```antlr
+Identifier
+  : [$_a-zA-Z][$_a-zA-Z0-9]*
+  ;
+```
+
+## Quantifiers
+The keywords `any` and `all` are used in quantified comparisons of the form:
+
+     expression compare Quantifier '(' select ')'
+
+A quantified comparison returns true if the expression matches any records in
+the select result when `any` is used as the quantifier or if the expression
+matches all the records in the select result when `all` is used as the quantifier.
+
+```antlr
+Quantifier
+  : 'all' | 'any'
+  ;
+```
+
+## Comments
+Comments in ESQL start with '#' and goes to the end of the line.
+
+```antlr
+  Comment
+  : '#' ~[\r\n]* -> skip
+  ;
+```
